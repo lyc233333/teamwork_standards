@@ -1,0 +1,45 @@
+# Virtual environments & local tool state
+.venv/
+venv/
+.conda/
+.uv-cache/
+
+# Caches & compiled artifacts
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build outputs
+dist/
+build/
+*.egg-info/
+
+# Secrets & local config
+.env
+.env.*
+*.pem
+*.key
+credentials.*
+
+# Large artifacts & runtime logs
+*.log
+logs/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.h5
+*.bag
+*.mcap
+
+# Editor & OS clutter
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
