@@ -1,0 +1,85 @@
+# `/teamwork` Prompt Template
+
+> **For humans & prompt-writer chats only** — worker roles inside `/teamwork` do **not** need to load this file.
+> Usage: Ask a chat *"Write a `/teamwork` prompt for `<project/task>` following `/home/lyc/teamwork_standards/PROMPT_TEMPLATE.md`"*, or copy the skeleton below directly.
+
+---
+
+## Instructions for the Prompt-Writer Chat
+
+1. Inspect the project (or ask the user) before filling placeholders: **target Python version**, **environment runner** (`venv`/pip, `conda`, `uv`), and **whether remote Git publishing is wanted** (local Git + Git Steward are always on).
+2. Enable **only** add-ons that clearly fit the project — do **not** enable `PACKAGING`, `TESTING`, `SECURITY`, or remote Git pushes by default unless requested or clearly appropriate.
+3. Match the exact gate IDs in the output prompt to the enabled files.
+4. Keep the final `/teamwork` prompt concise — point roles to `README.md` instead of pasting the standards inline, and **omit any `[optional]` line that doesn't apply** (don't write noisy `none` lines).
+
+---
+
+## 1. Quick Add-On Selector
+
+| Question | If Yes → Enable | Gates |
+| :--- | :--- | :--- |
+| Using `uv` for env / `uv.lock` / workspaces? | `addons/UV.md` | `U1`–`U3` |
+| Building wheels/sdists or publishing to PyPI? | `addons/PACKAGING.md` | `P1`–`P4` |
+| Running automated `pytest` + coverage? | `addons/TESTING.md` | `T1`–`T3` |
+| Public repo, untrusted inputs, secrets, or hardened CI? | `addons/SECURITY.md` | `S1`–`S4` |
+| Latency, throughput, memory, or scaling targets? | `addons/PERFORMANCE.md` | `PF1`–`PF3` |
+| Long-running API, worker, daemon, or deployed service? | `addons/SERVICES.md` | `SV1`–`SV4` |
+| Multi-dev / long-lived repo needing review rubric & ADRs? | `addons/CODE_REVIEW.md` | `CR1`–`CR3` |
+| Using Git locally (always on; optional clean-snapshot publish later)? | `GIT_WORKFLOW.md` + **Git Steward** *(always enabled)* | `G1`–`G3` |
+| Domain-specific rules (e.g., robotics, PyTorch, CV)? | `overlays/<domain>.md` *(if present)* | *(overlay)* |
+
+---
+
+## 2. Copy-Paste `/teamwork` Prompt Skeleton
+
+> Lines marked `[optional]` may be **omitted completely** when unused.
+
+```text
+/teamwork <clear goal / task description>
+
+Project context:
+- Repo / path: <absolute path>
+- Target Python: <e.g., 3.8 | 3.10 | 3.12 | keep existing>   [optional — omit if obvious from repo]
+- Environment runner: <e.g., conda run -n env | .venv | uv run>   [optional — omit if default]
+- Remote Git publish: YES — clean orphan-branch snapshot   [optional — omit for local-only default]
+
+Standards (do NOT paste inline or read everything — each role reads only its assigned file/sections per README.md & ROLES.md):
+- Router: /home/lyc/teamwork_standards/README.md
+- Enabled add-ons: <comma-separated list from addons/*.md>   [optional — omit if none]
+- Domain overlay: <path to overlays/<domain>.md>   [optional — omit if none]
+- Repo-specific overrides: <brief list with reason>   [optional — omit if none]
+
+Roles (full contracts in /home/lyc/teamwork_standards/ROLES.md):
+- Orchestrator (Coordinator): read README.md + ROLES.md only; manage milestones, role dispatch, non-overlapping file ownership, and handoffs.
+- Explorer (Researcher): search repo/stdlib/PyPI/web per PYTHON_STANDARDS.md §1 (Reuse Gate) and return a brief candidate comparison table.
+- Architect (Designer): design module layout, APIs, patterns (when tangled), and acceptance criteria from Explorer's findings using PYTHON_STANDARDS.md §2 + enabled add-ons (+ templates/ if bootstrapping).
+- Implementer / Coder / Worker: follow PYTHON_STANDARDS.md §1–§4 + enabled add-ons; fix root causes (no band-aids); state why if adopting a design pattern.
+- Critic (Reviewer): review diff for base gates 1, 2, 6, 7, 8 + qualitative gates of enabled add-ons (root cause, clarity, design).
+- Auditor (Verifier): verify command gates 3–5 + G1–G3 + <enabled add-on command gate IDs> using real command output and exit codes (no mocks replacing real checks, no hand-waving).
+- Git Steward (always): follow GIT_WORKFLOW.md only; own init, branches/worktrees, commits, and merges (keep local-only unless Remote Git publish = YES).
+
+Done criteria:
+- <concrete deliverable 1>
+- <concrete deliverable 2>   [optional]
+- All enabled gates pass with raw output + exit codes reported.
+```
+
+---
+
+## 3. Ready-Made Presets
+
+### A. CV / PyTorch / Research / Legacy Repo *(minimal)*
+- **Enabled add-ons:** *(none; add `PERFORMANCE.md` if tuning speed/memory)*
+- **Companion (always):** `GIT_WORKFLOW.md` + Git Steward *(local-only)*
+- **Active gates:** `1`–`8`, `G1`–`G3` *(+ `PF1`–`PF3` if enabled)*
+- **Note:** Keep existing Python version and `conda`/env setup; do not force `pytest` or `uv`.
+
+### B. Backend API / Service
+- **Enabled add-ons:** `UV.md`, `SERVICES.md`, `TESTING.md`, `SECURITY.md`
+- **Companion (always):** `GIT_WORKFLOW.md` + Git Steward
+- **Active gates:** `1`–`8`, `G1`–`G3`, `U1`–`U3`, `SV1`–`SV4`, `T1`–`T3`, `S1`–`S4`
+
+### C. Public Distributable Python Library *(full stack)*
+- **Enabled add-ons:** `UV.md`, `PACKAGING.md`, `TESTING.md`, `SECURITY.md`, `CODE_REVIEW.md`
+- **Companion (always):** `GIT_WORKFLOW.md` + Git Steward *(orphan-branch clean snapshot for first publish)*
+- **Active gates:** `1`–`8`, `G1`–`G3`, `U1`–`U3`, `P1`–`P4`, `T1`–`T3`, `S1`–`S4`, `CR1`–`CR3`

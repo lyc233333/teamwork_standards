@@ -1,0 +1,64 @@
+# Starter tool-only pyproject.toml baseline (no build backend or env manager required).
+# Copy into a new repo and merge tables from any enabled addons/*.md files.
+# Setting Ruff target-version accurately ensures UP (pyupgrade) never rewrites code
+# to syntax newer than the project's declared minimum Python version.
+
+[tool.ruff]
+line-length = 88
+target-version = "py3X"          # Replace to match minimum Python (e.g., "py38", "py310", "py312")
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "F",    # Pyflakes
+    "I",    # isort
+    "N",    # pep8-naming
+    "UP",   # pyupgrade (respects target-version)
+    "B",    # flake8-bugbear
+    "C4",   # flake8-comprehensions
+    "ARG",  # flake8-unused-arguments
+    "RET",  # flake8-return
+    "SIM",  # flake8-simplify
+    "LOG",  # flake8-logging
+    "G",    # flake8-logging-format (incl. G004 lazy logging)
+    "D",    # pydocstyle
+    "RUF",  # Ruff-specific rules
+    # Add "PT" via addons/TESTING.md and "S" via addons/SECURITY.md when enabled
+]
+ignore = [
+    "COM812", # Managed by ruff format
+    "ISC001", # Managed by ruff format
+    "E501",   # Line length managed best-effort by ruff format
+    # If switching to select = ["ALL"], also ignore:
+    # W191, E111, E114, E117, D206, D300, Q000-Q003, COM819
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"            # "google" | "numpy" | "pep257"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["D100", "D103", "D104"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+[tool.mypy]
+files = ["src"]
+python_version = "3.X"           # Replace to match minimum Python (e.g., "3.8", "3.10", "3.12")
+strict = true
+show_error_codes = true
+warn_unused_configs = true
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+check_untyped_defs = false
+
+# Alternative if standardizing on Astral's `ty` (v1.0+):
+# [tool.ty.rules]
+# possibly-unresolved-reference = "error"
+# [tool.ty.analysis]
+# allowed-unresolved-imports = []

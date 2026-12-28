@@ -1,0 +1,24 @@
+# Minimal baseline GitHub Actions CI workflow.
+# Replace placeholders before committing.
+# - If addons/UV.md is enabled, replace setup-python with setup-uv and use `uv sync --locked --all-groups`.
+# - If addons/TESTING.md is enabled, append `pytest --cov --cov-report=term-missing`.
+# - If addons/SECURITY.md is enabled, pin third-party actions to full 40-char commit SHAs and audit with `zizmor`.
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.X", "3.Y"] # Replace with this project's declared Python versions
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: <install-project-and-dev-deps>
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy

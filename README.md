@@ -1,41 +1,55 @@
-# Python `/teamwork` Standards Pack
+# `/teamwork` Standards Pack
 
-Composable, file-based Python engineering standards for Antigravity `/teamwork` runs.
+Lightweight, composable engineering standards for Antigravity `/teamwork` and other multi-agent harnesses.
 
-## Structure
+## Layout
 
 ```text
 teamwork_standards/
-├── PYTHON_STANDARDS.md   # Base (always load) — minimal, tool- & version-agnostic core
-├── GIT_WORKFLOW.md       # Language-agnostic local-first Git workflow (G1–G3, optional)
-├── addons/               # Optional capability add-ons (load only what the project needs)
-│   ├── UV.md             # uv env, uv.lock, PEP 735 groups, workspaces & setup-uv CI (U1–U3)
-│   ├── PACKAGING.md      # Build backends, PEP 639, twine check, PyPI OIDC (P1–P4)
-│   ├── TESTING.md        # pytest, pytest-cov, markers, DAMP, Ruff PT rules (T1–T3)
-│   ├── SECURITY.md       # Ruff S rules, pip-audit, secret scan, SHA pinning, zizmor (S1–S4)
-│   ├── PERFORMANCE.md    # Profiling-first, benchmarks, memory/complexity discipline (PF1–PF3)
-│   ├── SERVICES.md       # Twelve-Factor runtime, timeouts, retries, shutdown, JSON logs (SV1–SV4)
-│   └── CODE_REVIEW.md    # Google review rubric, ADRs, deprecation policy (CR1–CR3)
-└── overlays/             # (Future) Domain-specific overlays, e.g., robotics, pytorch, cv
+├── README.md              # Entry-point router (read first)
+├── PROMPT_TEMPLATE.md     # Prompt generator template (humans / prompt-writer chats only)
+├── ROLES.md               # Harness-agnostic role definitions, handoffs & feedback loops
+├── PYTHON_STANDARDS.md    # Slim Python base (~80 lines, gates 1–8)
+├── GIT_WORKFLOW.md        # Language-agnostic local-first Git workflow (always on, G1–G3)
+├── REFERENCES.md          # Human-only links (agents skip this)
+├── templates/             # Copy only when bootstrapping a new repo/CI
+│   ├── pyproject.baseline.toml
+│   └── ci.yml
+├── addons/                # Optional Python add-ons (enable only what fits)
+│   ├── UV.md              # uv env, uv.lock, PEP 735, workspaces (U1–U3)
+│   ├── PACKAGING.md       # Build backends, PEP 639, twine, OIDC (P1–P4)
+│   ├── TESTING.md         # pytest, pytest-cov, DAMP, Ruff PT (T1–T3)
+│   ├── SECURITY.md        # Ruff S, pip-audit, secrets, SHA pinning, zizmor (S1–S4)
+│   ├── PERFORMANCE.md     # Profiling-first, benchmarks, complexity (PF1–PF3)
+│   ├── SERVICES.md        # Twelve-Factor runtime, timeouts, shutdown (SV1–SV4)
+│   └── CODE_REVIEW.md     # Google review rubric, ADRs, deprecations (CR1–CR3)
+└── overlays/              # (Future) Domain overlays, e.g., robotics, pytorch, cv
 ```
 
-## Precedence Rule
+## Role-Routing Table (Read Only What Your Role Needs)
 
-When multiple files are loaded in a `/teamwork` run:
+Full role contracts (owns / must-not-do / handoffs / feedback loops): [`ROLES.md`](ROLES.md).
 
-1. **`PYTHON_STANDARDS.md`** sets the minimal universal baseline (layout, modularity, root-cause & fail-fast principles, style, typing, docstrings, error handling, logging, `ruff`, type checking, reuse gate).
-2. **`addons/*.md`** add optional Python capabilities only when selected.
-3. **`GIT_WORKFLOW.md`** (optional, language-agnostic) adds local-first Git hygiene and safety guardrails (`G1`–`G3`).
-4. **`overlays/*.md`** (optional, added later) layer domain rules or explicitly override named clauses with a one-line rationale.
-5. **Project-local overrides** live in the repo's `pyproject.toml` (inline comment explaining *why*) or `STANDARDS_OVERRIDES.md`.
+| Role | Read | Skip |
+| :--- | :--- | :--- |
+| **Orchestrator** *(Coordinator)* | `README.md`, `ROLES.md` (milestones, dispatch, file ownership, handoffs) | `PYTHON_STANDARDS.md`, `GIT_WORKFLOW.md`, `addons/`, `templates/`, `REFERENCES.md` |
+| **Explorer** *(Researcher)* | `PYTHON_STANDARDS.md` §1 (Reuse Gate — repo/stdlib/PyPI/web search) | `REFERENCES.md`, `GIT_WORKFLOW.md`, `templates/`, disabled add-ons |
+| **Architect** *(Designer)* | `PYTHON_STANDARDS.md` §2 + enabled `addons/*.md` (+ `templates/` only when bootstrapping) | `REFERENCES.md`, `GIT_WORKFLOW.md`, disabled add-ons |
+| **Implementer / Coder / Worker** | `PYTHON_STANDARDS.md` §1–§4 + enabled `addons/*.md` | `REFERENCES.md`, `GIT_WORKFLOW.md`, disabled add-ons |
+| **Critic** *(Reviewer)* | `PYTHON_STANDARDS.md` §5 (review gates `1`, `2`, `6`, `7`, `8`) + qualitative gates of enabled add-ons | `REFERENCES.md`, `GIT_WORKFLOW.md`, `templates/`, disabled add-ons |
+| **Auditor** *(Verifier)* | `PYTHON_STANDARDS.md` §5 (command gates `3`–`5`) + `GIT_WORKFLOW.md` §5 (`G1`–`G3`) + command gates of enabled add-ons | `REFERENCES.md`, `templates/`, disabled add-ons |
+| **Git Steward** | `GIT_WORKFLOW.md` (owns write Git ops: init, branches/worktrees, commit, merge, optional orphan-branch publish; other roles may still run read-only `git status`/`diff`/`log`) | `PYTHON_STANDARDS.md`, `addons/`, `templates/`, `REFERENCES.md` |
+| **Humans** | `REFERENCES.md` (official docs/PEPs), `PROMPT_TEMPLATE.md` (writing `/teamwork` prompts) | — |
 
-## Example `/teamwork` Prompt Snippets
+## Precedence
 
-**CV / PyTorch / research / legacy script (base only, or + performance):**
-> Follow `/home/lyc/teamwork_standards/PYTHON_STANDARDS.md` (+ `addons/PERFORMANCE.md` if tuning speed/memory). Keep the project's existing Python version and environment manager.
+`PYTHON_STANDARDS.md` → enabled `addons/*.md` → `GIT_WORKFLOW.md` (always on) → `overlays/*.md` (domain overrides with rationale) → repo-local `pyproject.toml` comments / `STANDARDS_OVERRIDES.md`.
 
-**Backend API / service:**
-> Follow `PYTHON_STANDARDS.md` + `addons/UV.md` + `addons/SERVICES.md` + `addons/TESTING.md` + `addons/SECURITY.md` from `/home/lyc/teamwork_standards/`.
+## Minimal `/teamwork` Prompt Snippet
 
-**Public distributable library (full stack):**
-> Follow `PYTHON_STANDARDS.md` + `GIT_WORKFLOW.md` + `addons/UV.md` + `addons/PACKAGING.md` + `addons/TESTING.md` + `addons/SECURITY.md` + `addons/CODE_REVIEW.md` (+ `overlays/<domain>.md`). Require Critic/Auditor verification for all base gates and enabled gates (`G1`–`G3`, `U1`–`U3`, `P1`–`P4`, `T1`–`T3`, `S1`–`S4`, `CR1`–`CR3`).
+```text
+/teamwork <your task>
+
+Standards: read /home/lyc/teamwork_standards/README.md and follow the role-routing table.
+Enabled add-ons: UV.md, TESTING.md   # omit if none
+```
