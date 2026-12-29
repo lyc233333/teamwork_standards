@@ -7,7 +7,7 @@
 
 ## Instructions for the Prompt-Writer Chat
 
-1. Inspect the project (or ask the user) before filling placeholders: **target Python version**, **environment runner** (`venv`/pip, `conda`, `uv`), and **whether remote Git publishing is wanted** (local Git + Git Steward are always on).
+1. Inspect the project (or ask the user) before filling placeholders: **target Python version**, **environment runner** (`venv`/pip, `conda`, `uv`), **whether remote Git publishing is wanted** (local Git + Git Steward are always on), and **which model/effort tier to pin for each role** (never invent unavailable model IDs).
 2. Enable **only** add-ons that clearly fit the project — do **not** enable `PACKAGING`, `TESTING`, `SECURITY`, or remote Git pushes by default unless requested or clearly appropriate.
 3. Match the exact gate IDs in the output prompt to the enabled files.
 4. Keep the final `/teamwork` prompt concise — point roles to `README.md` instead of pasting the standards inline, and **omit any `[optional]` line that doesn't apply** (don't write noisy `none` lines).
@@ -58,6 +58,15 @@ Roles (full contracts in /home/lyc/teamwork_standards/ROLES.md):
 - Auditor (Verifier): verify command gates 3–5 + G1–G3 + <enabled add-on command gate IDs> using real command output and exit codes (no mocks replacing real checks, no hand-waving).
 - Git Steward (always): follow GIT_WORKFLOW.md only; own init, branches/worktrees, commits, and merges (keep local-only unless Remote Git publish = YES).
 
+Model assignments (pin exact model/effort available in the active harness):
+- Orchestrator: <model / effort>                  # e.g., strong reasoning (coordination)
+- Explorer: <model / effort>                      # e.g., fast / lightweight (search & reading)
+- Architect: <model / effort>                     # e.g., strong reasoning (design & trade-offs)
+- Implementer / Coder / Worker: <model / effort>  # e.g., strong coding
+- Critic: <model / effort>                        # e.g., strong reasoning (independent review)
+- Auditor: <model / effort>                       # e.g., balanced / reliable tool use (verification)
+- Git Steward: <model / effort>                   # e.g., fast, strict rule-following
+
 Done criteria:
 - <concrete deliverable 1>
 - <concrete deliverable 2>   [optional]
@@ -83,3 +92,42 @@ Done criteria:
 - **Enabled add-ons:** `UV.md`, `PACKAGING.md`, `TESTING.md`, `SECURITY.md`, `CODE_REVIEW.md`
 - **Companion (always):** `GIT_WORKFLOW.md` + Git Steward *(orphan-branch clean snapshot for first publish)*
 - **Active gates:** `1`–`8`, `G1`–`G3`, `U1`–`U3`, `P1`–`P4`, `T1`–`T3`, `S1`–`S4`, `CR1`–`CR3`
+
+---
+
+## 4. Example Default Model Pins (Antigravity & Cursor)
+
+### Antigravity *(Sets A & B)*
+
+> **Both sets below are specifically for Google Antigravity.** Swap based on your plan, quota, and task difficulty (e.g., **Neon** and **Carbon** require paid plans; **Helium** is widely available including free plans). Check **Settings → Models** for the exact models active on your account.
+
+| Role | Set A — Small / Routine Projects *(Antigravity)* | Set B — Large / Hard Projects *(Antigravity)* |
+| :--- | :--- | :--- |
+| **Orchestrator** | `Gemini Helium (High)` | `Gemini Neon (High)` |
+| **Explorer** | `Gemini Helium (Low)` | `Gemini Helium (Low)` |
+| **Architect** | `Gemini Helium (High)` | `Gemini Neon (XHigh)` |
+| **Implementer / Coder / Worker** | `Gemini Helium (High)` | `Gemini Neon (High)` |
+| **Critic** | `Gemini Neon (Medium)` | `Gemini Neon (XHigh)` |
+| **Auditor** | `Gemini Helium (Medium)` | `Gemini Helium (High)` |
+| **Git Steward** | `Gemini Helium (Low)` | `Gemini Helium (Low)` |
+
+- **Model tier order (Antigravity Gemini 4):** `Helium` *(fast/light everyday — high-efficiency successor to `Hydrogen`)* → `Neon` *(coding & agent sweet spot)* → `Carbon` *(heaviest deep-reasoning tier for hardest, long-horizon work)*.
+- **Official Antigravity default reference:** The built-in **Orchestrator** pairs **`Gemini Neon`** *(planner)* with **`Gemini Hydrogen` / `Gemini Helium`** *(executor)*. For `/teamwork`, **Sentinel / Project Orchestrator** typically defaults to **`Gemini Neon`** (or `Carbon` / `Claude Opus 5.5` where enabled), **Explorers** to fast models (`Helium`), and **Verification gates** to high-reasoning models at **High / Extra**.
+- **When to pick which:**
+  - **Set A (Small / Routine):** Single-module features, straightforward bug fixes, docs/scripts, lower quota usage.
+  - **Set B (Large / Hard):** Multi-module architecture, tricky root-cause bugs, heavy refactors, public releases, or complex debugging. *(Optionally bump `Architect` / `Critic` to `Gemini Carbon (High)` for maximum depth or a distinct reviewer model.)*
+- **Free-tier / `Helium`-only fallback (Antigravity):** Use `Gemini Helium (High)` for `Orchestrator`/`Architect`/`Worker`/`Critic` and `Gemini Helium (Medium)` (or `Low`) for `Explorer`/`Auditor`/`Git Steward`. *(Substitute `Gemini Hydrogen` wherever `Helium` isn't listed on your account.)*
+
+### Cursor *(Set C)*
+
+> **Specifically for Cursor.** (Delegates search and implementation to collaborating `dsh` sessions.)
+
+| Role | Set C — Cursor Pin |
+| :--- | :--- |
+| **Coordinator** | `Grok 4.7 Low (fast off, 256k context)` |
+| **Explorer** | `dsh` multi-run search task |
+| **Architect** | `Grok 4.7 High (fast off, 500k context)` |
+| **Implementer / Coder / Worker** | `dsh` coding work chat session |
+| **Critic** | `Grok 4.6 High (fast off, 500k context)` |
+| **Auditor** | `Grok 4.6 High (fast off)` |
+| **Git Steward** | `Composer 2.5 (fast off)` |

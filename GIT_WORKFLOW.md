@@ -12,7 +12,7 @@
 3. Verify `git config user.name` / `user.email`; if unset, use the user's connected GitHub identity (`login`/name and `<id>+<login>@users.noreply.github.com` from `gh api user`) when approved, or ask the user rather than inventing placeholders.
 4. Stage explicit files, check `git status`, and make the initial commit (e.g., `chore: initial commit`).
 
-**`.gitignore` baseline:** Exclude venvs/tool state (`.venv/`, `venv/`, `.conda/`, `.uv-cache/`), caches/builds (`__pycache__/`, `*.py[cod]`, `.ruff_cache/`, `.mypy_cache/`, `.pytest_cache/`, `.coverage`, `htmlcov/`, `dist/`, `build/`, `*.egg-info/`), secrets (`.env`, `.env.*`, `*.pem`, `*.key`, credentials), large datasets/checkpoints/logs (unless LFS/external), and OS/editor clutter (`.DS_Store`, `.idea/`, local `.vscode/`).
+**`.gitignore` baseline:** Exclude venvs/tool state (`.venv/`, `venv/`, `.conda/`, `.uv-cache/`), caches/builds (`__pycache__/`, `*.py[cod]`, `.ruff_cache/`, `.mypy_cache/`, `.pytest_cache/`, `.coverage`, `htmlcov/`, `dist/`, `build/`, `*.egg-info/`), agent notes & results (`teamwork_notes/`, `results/`), secrets (`.env`, `.env.*`, `*.pem`, `*.key`, credentials), large datasets/checkpoints/logs (unless LFS/external), and OS/editor clutter (`.DS_Store`, `.idea/`, local `.vscode/`).
 
 ---
 
@@ -56,6 +56,6 @@
 
 | # | Gate | Objective Check / Command | Pass Criteria |
 | :--- | :--- | :--- | :--- |
-| G1 | **`.gitignore` & tracked files** | `git ls-files` + inspect `.gitignore` | No tracked venvs, caches, `dist/`, `.env`/secrets, or unintended large binary/log artifacts |
+| G1 | **`.gitignore` & tracked files** | `git ls-files` + inspect `.gitignore` | No tracked venvs, caches, `dist/`, `teamwork_notes/`, `results/`, `.env`/secrets, or unintended large binary/log artifacts |
 | G2 | **Working tree & diff cleanliness** | `git status` & `git diff` | Only intended changes staged/committed; no debug leftovers or hijacked unrelated user edits |
 | G3 | **Commit & safety hygiene** | `git log -n 5 --oneline` | Clear, scoped commit messages; repo kept local unless publishing was requested; no unauthorized destructive resets or force-pushes |

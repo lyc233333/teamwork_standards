@@ -73,6 +73,16 @@
 
 ---
 
+## Docs & Role Output Files
+
+- **Permanent project docs (committed in Git):** `README.md`, `docs/` (including `docs/adr/` when `CODE_REVIEW.md` is enabled), and `STANDARDS_OVERRIDES.md`. Promote anything worth keeping long-term or sharing publicly here.
+- **Role handoffs & notes (gitignored):** `teamwork_notes/<task-slug>/` (short descriptive folder name, not `task1/`) — process notes only (`explorer_<topic>.md`, `architect_<topic>.md`, `worker_<topic>.md`, `critic_<topic>.md`).
+- **Results, raw & intermediate files (gitignored):** `results/<task-slug>/` — raw outputs, middle/intermediate files, logs/dumps, and role result `.md` files (`auditor_<topic>.md`, `<role>_result_<topic>.md`).
+  - **Cleanup rule:** Only **after both `Critic` and `Auditor` pass and the result is accepted**, delete raw files, middle files, and other temporary contents inside `results/<task-slug>/` — **keeping only the result `.md` files**.
+- **General hygiene:** Keep all notes under `teamwork_notes/<task-slug>/` (do not delete or overwrite distinct prior notes; use a descriptive `<role>_<topic>.md` name for each new note, adding a round/topic suffix if needed), never scatter stray `notes.md` / `plan.md` / `review.md` / log files in the repo root, and keep both `teamwork_notes/` and `results/` in `.gitignore`.
+
+---
+
 ## Quick Note for Other Harnesses
 - Harnesses with a built-in coordinator/orchestrator (e.g., Antigravity `/teamwork`'s **Sentinel / Project Orchestrator**) map cleanly to **§1 (`Orchestrator`)**, while **§3 (`Architect`)** handles technical design separately.
 - On harnesses that don't define **`Git Steward`**, assign **§7** explicitly to **one dedicated Worker** so multiple agents never mutate `.git` concurrently.
