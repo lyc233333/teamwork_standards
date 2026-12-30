@@ -55,7 +55,8 @@ Roles (full contracts in /home/lyc/teamwork_standards/ROLES.md):
 - Architect (Designer): design module layout, APIs, patterns (when tangled), and acceptance criteria from Explorer's findings using PYTHON_STANDARDS.md §2 + enabled add-ons (+ templates/ if bootstrapping).
 - Implementer / Coder / Worker: follow PYTHON_STANDARDS.md §1–§4 + enabled add-ons; fix root causes (no band-aids); state why if adopting a design pattern.
 - Critic (Reviewer): review diff for base gates 1, 2, 6, 7, 8 + qualitative gates of enabled add-ons (root cause, clarity, design).
-- Auditor (Verifier): verify command gates 3–5 + G1–G3 + <enabled add-on command gate IDs> using real command output and exit codes (no mocks replacing real checks, no hand-waving).
+- Runner (Command Runner): fresh isolated session per new run (follow-ups reuse the same session); run only commands/checks/read-only Git checks in Auditor's run note; keep raw/middle files in results/<task-slug>/; write exact commands, exit codes, and requested details to runner_<topic>.md (no verdict); clean up raw/middle files once both Critic and Auditor pass and the result is accepted.
+- Auditor (Verifier): write run note (auditor_run_<topic>.md) for Runner covering gates 3–5 + G1–G3 + <enabled add-on command gate IDs>; judge only Runner's result note (no running commands, no reading raw logs) and write PASS/FAIL to results/<task-slug>/auditor_<topic>.md.
 - Git Steward (always): follow GIT_WORKFLOW.md only; own init, branches/worktrees, commits, and merges (keep local-only unless Remote Git publish = YES).
 
 Model assignments (pin exact model/effort available in the active harness):
@@ -64,7 +65,8 @@ Model assignments (pin exact model/effort available in the active harness):
 - Architect: <model / effort>                     # e.g., strong reasoning (design & trade-offs)
 - Implementer / Coder / Worker: <model / effort>  # e.g., strong coding
 - Critic: <model / effort>                        # e.g., strong reasoning (independent review)
-- Auditor: <model / effort>                       # e.g., balanced / reliable tool use (verification)
+- Runner: <model / effort>                        # e.g., fast, strict rule-following (runs commands & reports facts)
+- Auditor: <model / effort>                       # e.g., balanced / strong reasoning (judges Runner's note, no raw logs)
 - Git Steward: <model / effort>                   # e.g., fast, strict rule-following
 
 Done criteria:
@@ -108,6 +110,7 @@ Done criteria:
 | **Architect** | `Gemini Helium (High)` | `Gemini Neon (XHigh)` |
 | **Implementer / Coder / Worker** | `Gemini Helium (High)` | `Gemini Neon (High)` |
 | **Critic** | `Gemini Neon (Medium)` | `Gemini Neon (XHigh)` |
+| **Runner** | `Gemini Helium (Low)` | `Gemini Helium (Medium)` |
 | **Auditor** | `Gemini Helium (Medium)` | `Gemini Helium (High)` |
 | **Git Steward** | `Gemini Helium (Low)` | `Gemini Helium (Low)` |
 
@@ -116,11 +119,11 @@ Done criteria:
 - **When to pick which:**
   - **Set A (Small / Routine):** Single-module features, straightforward bug fixes, docs/scripts, lower quota usage.
   - **Set B (Large / Hard):** Multi-module architecture, tricky root-cause bugs, heavy refactors, public releases, or complex debugging. *(Optionally bump `Architect` / `Critic` to `Gemini Carbon (High)` for maximum depth or a distinct reviewer model.)*
-- **Free-tier / `Helium`-only fallback (Antigravity):** Use `Gemini Helium (High)` for `Orchestrator`/`Architect`/`Worker`/`Critic` and `Gemini Helium (Medium)` (or `Low`) for `Explorer`/`Auditor`/`Git Steward`. *(Substitute `Gemini Hydrogen` wherever `Helium` isn't listed on your account.)*
+- **Free-tier / `Helium`-only fallback (Antigravity):** Use `Gemini Helium (High)` for `Orchestrator`/`Architect`/`Worker`/`Critic` and `Gemini Helium (Medium)` (or `Low`) for `Explorer`/`Runner`/`Auditor`/`Git Steward`. *(Substitute `Gemini Hydrogen` wherever `Helium` isn't listed on your account.)*
 
 ### Cursor *(Set C)*
 
-> **Specifically for Cursor.** (Delegates search and implementation to collaborating `dsh` sessions.)
+> **Specifically for Cursor.** (Delegates search, implementation, and command runs to collaborating `dsh` sessions.)
 
 | Role | Set C — Cursor Pin |
 | :--- | :--- |
@@ -129,5 +132,6 @@ Done criteria:
 | **Architect** | `Grok 4.7 High (fast off, 500k context)` |
 | **Implementer / Coder / Worker** | `dsh` coding work chat session |
 | **Critic** | `Grok 4.6 High (fast off, 500k context)` |
+| **Runner** | `dsh` fresh session per run |
 | **Auditor** | `Grok 4.6 High (fast off)` |
 | **Git Steward** | `Composer 2.5 (fast off)` |

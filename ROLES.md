@@ -1,7 +1,7 @@
 # Team Roles & Handoff Contracts
 
 > Harness-agnostic role definitions for Antigravity `/teamwork` or any other multi-agent workflow.
-> **Standard flow:** `Orchestrator` coordinates: `Explorer` → `Architect` → `Implementer / Coder / Worker` → `Critic` + `Auditor` → `Git Steward` *(feedback loops below)*
+> **Standard flow:** `Orchestrator` coordinates: `Explorer` → `Architect` → `Implementer / Coder / Worker` → `Critic` + `Auditor` / `Runner` → `Git Steward` *(feedback loops below)*
 > *(Any role may run read-only `git status`, `git diff`, or `git log`; only **Git Steward** performs write Git operations.)*
 
 ---
@@ -41,14 +41,21 @@
 - **Reads:** `PYTHON_STANDARDS.md` §5 (gates `1`, `2`, `6`, `7`, `8`) + qualitative gates of enabled add-ons.
 - **Handoff Output:** Structured pass/fail findings per gate (file + line + concrete issue; mark purely optional polish as `Nit:` when `CODE_REVIEW.md` is enabled).
 
-## 6. `Auditor` *(Verifier)*
-- **Purpose:** Independently prove every command-based gate actually passes on the current workspace.
-- **Owns / Allowed:** Run verification commands (`ruff`, type checker, enabled add-on commands, read-only Git checks).
-- **Must NOT Do:** Accept paraphrased claims, mocked-out checks replacing real behavior, skipped failures, or weaken thresholds/suppressions; do not run write Git commands.
-- **Reads:** `PYTHON_STANDARDS.md` §5 (gates `3`–`5`) + `GIT_WORKFLOW.md` §5 (`G1`–`G3`) + command gates of enabled add-ons.
-- **Handoff Output:** Exact commands executed, raw exit codes, and relevant output snippets confirming **PASS** or **FAIL** for each gate.
+## 6. `Runner` *(Command Runner)*
+- **Purpose:** Run in a fresh isolated session per new run *(follow-ups for missing details reuse the same session)*. Execute only the commands/checks named in the `Auditor`'s run note and report factual results without judging them, keeping raw logs out of the `Auditor`'s context.
+- **Owns / Allowed:** Execute only the commands, tests, and read-only Git checks (`G1`–`G3`) listed in the run note. Keep raw outputs, middle files, logs, and running state under `results/<task-slug>/`. Clean up raw/middle/temporary contents inside `results/<task-slug>/` (keeping result `.md` files) once `Orchestrator` confirms **both `Critic` and `Auditor` passed and the result is accepted**.
+- **Must NOT Do:** Judge **PASS** or **FAIL**; invent or write tests/checks; edit source; weaken lint/type/test rules; run write Git commands; dump raw logs into the result note unless the run note asks for those exact details.
+- **Reads:** The `Auditor`'s run note only (`teamwork_notes/<task-slug>/auditor_run_<topic>.md`).
+- **Handoff Output:** `teamwork_notes/<task-slug>/runner_<topic>.md` *(use a round suffix e.g. `_r2` on re-runs)* with the **exact commands executed, exit codes, and requested details** — no verdict. If existing scripts/checks cannot produce those details, stop and tell `Orchestrator`.
 
-## 7. `Git Steward` *(Custom Role — Always On)*
+## 7. `Auditor` *(Verifier)*
+- **Purpose:** Independently judge every command-based gate against the standards without running commands or ingesting raw logs.
+- **Owns / Allowed:** Write a run note naming the exact commands/checks (including read-only Git checks for `G1`–`G3` when applicable) and the exact result details needed. Hand it to `Runner`, judge only the `Runner`'s result note (writing a follow-up run note if details are missing), and report **PASS** or **FAIL** per gate.
+- **Must NOT Do:** Run commands/tests; read raw logs, middle files, or running state; accept paraphrased claims, mocked-out checks replacing real behavior, or skipped failures; weaken thresholds/suppressions; run write Git commands.
+- **Reads:** `PYTHON_STANDARDS.md` §5 (gates `3`–`5`) + `GIT_WORKFLOW.md` §5 (`G1`–`G3`) + command gates of enabled add-ons + its run note and the `Runner`'s result note.
+- **Handoff Output:** `teamwork_notes/<task-slug>/auditor_run_<topic>.md` *(use a round suffix e.g. `_r2` on re-runs)* for the run request, then `results/<task-slug>/auditor_<topic>.md` with **PASS** or **FAIL** per gate.
+
+## 8. `Git Steward` *(Custom Role — Always On)*
 - **Purpose:** Sole owner of local-first Git safety, clean history, isolation, and optional remote publishing.
 - **Owns / Allowed:** `git init`, `.gitignore`, `git config` identity check, feature branches / `git worktree` setup & cleanup, explicit staging, commits, merges, and optional clean-snapshot orphan-branch publishing (only when explicitly requested).
 - **Must NOT Do:** Push/create remotes/open PRs without explicit user request, run destructive commands (`reset --hard`, `checkout -- .`, `clean -fdx`, force-push) without approval, hijack dirty user edits, or edit application source code (except explicitly approved merge-conflict resolution).
@@ -65,24 +72,26 @@
 | :--- | :--- | :--- |
 | Missing repo/library info during design | **`Architect` → `Explorer`** | Targeted lookup, then resume design |
 | Design flaw or unexpected constraint hit during coding | **`Worker` → `Architect`** | Revise design cleanly (do not hack around it) |
-| `Critic` fails a review gate (bug, band-aid, clarity, design) | **`Critic` → `Worker`** *(or **`Architect`** if design flaw)* | Fix root cause, then re-run **`Critic` + `Auditor`** |
-| `Auditor` fails a command gate (exact command + exit code + output) | **`Auditor` → `Worker`** *(or **`Git Steward`** for `G1`–`G3`)* | Fix root cause, then re-run **`Auditor`** *(+ `Critic` if code changed)* |
+| `Critic` fails a review gate (bug, band-aid, clarity, design) | **`Critic` → `Worker`** *(or **`Architect`** if design flaw)* | Fix root cause, then re-run **`Critic` + `Auditor`** *(via a fresh `Runner` session)* |
+| `Runner` cannot produce the requested details from existing scripts/checks | **`Runner` → `Orchestrator` → `Worker`** | Worker adds or fixes checks/tests; `Auditor` writes a new run note and dispatches a fresh `Runner` session |
+| `Runner` result note is incomplete | **`Auditor` → same `Runner` session** | `Auditor` writes a follow-up run note; the same `Runner` session extracts the missing details from existing raw outputs in `results/<task-slug>/` |
+| `Auditor` fails a command gate | **`Auditor` → `Worker`** *(or **`Git Steward`** for `G1`–`G3`)* | Fix root cause, then re-run **`Auditor`** via a fresh **`Runner`** session *(+ `Critic` if code changed)* |
 | Same issue fails **2–3 rework rounds** | **`Orchestrator` → User** | Stop looping; escalate with root-cause summary & options |
 
-- **Commit gate:** **`Git Steward`** commits only after **both `Critic` and `Auditor`** report **PASS**.
+- **Commit & cleanup gate:** Once **both `Critic` and `Auditor` report PASS** and the result is accepted, **`Runner`** cleans up raw/middle/temporary files in `results/<task-slug>/` (keeping result `.md` files) and **`Git Steward`** commits.
 
 ---
 
 ## Docs & Role Output Files
 
 - **Permanent project docs (committed in Git):** `README.md`, `docs/` (including `docs/adr/` when `CODE_REVIEW.md` is enabled), and `STANDARDS_OVERRIDES.md`. Promote anything worth keeping long-term or sharing publicly here.
-- **Role handoffs & notes (gitignored):** `teamwork_notes/<task-slug>/` (short descriptive folder name, not `task1/`) — process notes only (`explorer_<topic>.md`, `architect_<topic>.md`, `worker_<topic>.md`, `critic_<topic>.md`).
-- **Results, raw & intermediate files (gitignored):** `results/<task-slug>/` — raw outputs, middle/intermediate files, logs/dumps, and role result `.md` files (`auditor_<topic>.md`, `<role>_result_<topic>.md`).
-  - **Cleanup rule:** Only **after both `Critic` and `Auditor` pass and the result is accepted**, delete raw files, middle files, and other temporary contents inside `results/<task-slug>/` — **keeping only the result `.md` files**.
+- **Role handoffs & notes (gitignored):** `teamwork_notes/<task-slug>/` (short descriptive folder name, not `task1/`) — process notes only (`explorer_<topic>.md`, `architect_<topic>.md`, `worker_<topic>.md`, `critic_<topic>.md`, `auditor_run_<topic>.md`, `runner_<topic>.md`).
+- **Results, raw & intermediate files (gitignored):** `results/<task-slug>/` — raw outputs, middle/intermediate files, logs/dumps, and role result `.md` files (`auditor_<topic>.md`, `<role>_result_<topic>.md`). **`Runner`** writes raw files here and **`Auditor`** does not read them.
+  - **Cleanup rule:** Only **after both `Critic` and `Auditor` pass and the result is accepted**, **`Runner`** deletes raw files, middle files, and other temporary contents inside `results/<task-slug>/` — **keeping only the result `.md` files**.
 - **General hygiene:** Keep all notes under `teamwork_notes/<task-slug>/` (do not delete or overwrite distinct prior notes; use a descriptive `<role>_<topic>.md` name for each new note, adding a round/topic suffix if needed), never scatter stray `notes.md` / `plan.md` / `review.md` / log files in the repo root, and keep both `teamwork_notes/` and `results/` in `.gitignore`.
 
 ---
 
 ## Quick Note for Other Harnesses
 - Harnesses with a built-in coordinator/orchestrator (e.g., Antigravity `/teamwork`'s **Sentinel / Project Orchestrator**) map cleanly to **§1 (`Orchestrator`)**, while **§3 (`Architect`)** handles technical design separately.
-- On harnesses that don't define **`Git Steward`**, assign **§7** explicitly to **one dedicated Worker** so multiple agents never mutate `.git` concurrently.
+- On harnesses that don't define **`Git Steward`**, assign **§8** explicitly to **one dedicated Worker** so multiple agents never mutate `.git` concurrently.

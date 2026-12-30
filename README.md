@@ -37,7 +37,8 @@ Full role contracts (owns / must-not-do / handoffs / feedback loops): [`ROLES.md
 | **Architect** *(Designer)* | `PYTHON_STANDARDS.md` §2 + enabled `addons/*.md` (+ `templates/` only when bootstrapping) | `REFERENCES.md`, `GIT_WORKFLOW.md`, disabled add-ons |
 | **Implementer / Coder / Worker** | `PYTHON_STANDARDS.md` §1–§4 + enabled `addons/*.md` | `REFERENCES.md`, `GIT_WORKFLOW.md`, disabled add-ons |
 | **Critic** *(Reviewer)* | `PYTHON_STANDARDS.md` §5 (review gates `1`, `2`, `6`, `7`, `8`) + qualitative gates of enabled add-ons | `REFERENCES.md`, `GIT_WORKFLOW.md`, `templates/`, disabled add-ons |
-| **Auditor** *(Verifier)* | `PYTHON_STANDARDS.md` §5 (command gates `3`–`5`) + `GIT_WORKFLOW.md` §5 (`G1`–`G3`) + command gates of enabled add-ons | `REFERENCES.md`, `templates/`, disabled add-ons |
+| **Runner** *(Command Runner)* | `Auditor`'s run note only (`teamwork_notes/<task-slug>/auditor_run_<topic>.md`) | `PYTHON_STANDARDS.md`, `GIT_WORKFLOW.md`, `addons/`, `templates/`, `REFERENCES.md` |
+| **Auditor** *(Verifier)* | `PYTHON_STANDARDS.md` §5 (command gates `3`–`5`) + `GIT_WORKFLOW.md` §5 (`G1`–`G3`) + command gates of enabled add-ons + run note & `Runner`'s result note | `REFERENCES.md`, `templates/`, disabled add-ons, raw logs/outputs in `results/` |
 | **Git Steward** | `GIT_WORKFLOW.md` (owns write Git ops: init, branches/worktrees, commit, merge, optional orphan-branch publish; other roles may still run read-only `git status`/`diff`/`log`) | `PYTHON_STANDARDS.md`, `addons/`, `templates/`, `REFERENCES.md` |
 | **Humans** | `REFERENCES.md` (official docs/PEPs), `PROMPT_TEMPLATE.md` (writing `/teamwork` prompts) | — |
 
