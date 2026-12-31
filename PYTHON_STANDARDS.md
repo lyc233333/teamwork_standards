@@ -66,7 +66,7 @@ Run with the project's active runner (`<run>`, e.g., empty in activated `.venv`,
 
 *(**Critic** reviews diff/design gates `1`, `2`, `6`, `7`, `8`; **Auditor** judges command-output gates `3`–`5` via **`Runner`**'s result note — see [`ROLES.md`](ROLES.md).)*
 
-Back every item with **real command output + exit codes** or concrete file inspection (no mocks replacing checks, no hand-waving). Append gates only for enabled files (`G1`–`G3` [`GIT_WORKFLOW.md`](GIT_WORKFLOW.md), `U1`–`U3` [`UV.md`](addons/UV.md), `P1`–`P4` [`PACKAGING.md`](addons/PACKAGING.md), `T1`–`T3` [`TESTING.md`](addons/TESTING.md), `S1`–`S4` [`SECURITY.md`](addons/SECURITY.md), `PF1`–`PF3` [`PERFORMANCE.md`](addons/PERFORMANCE.md), `SV1`–`SV4` [`SERVICES.md`](addons/SERVICES.md), `CR1`–`CR3` [`CODE_REVIEW.md`](addons/CODE_REVIEW.md)).
+Back every item with **real command results + exit codes** (via `Runner`'s note for `Auditor` gates) or concrete file inspection (no mocks replacing checks, no hand-waving). Append gates only for enabled files (`G1`–`G3` [`GIT_WORKFLOW.md`](GIT_WORKFLOW.md), `U1`–`U3` [`UV.md`](addons/UV.md), `P1`–`P4` [`PACKAGING.md`](addons/PACKAGING.md), `T1`–`T3` [`TESTING.md`](addons/TESTING.md), `S1`–`S4` [`SECURITY.md`](addons/SECURITY.md), `PF1`–`PF3` [`PERFORMANCE.md`](addons/PERFORMANCE.md), `SV1`–`SV4` [`SERVICES.md`](addons/SERVICES.md), `CR1`–`CR3` [`CODE_REVIEW.md`](addons/CODE_REVIEW.md)).
 
 | # | Gate | Check / Command | Pass Criteria |
 | :--- | :--- | :--- | :--- |
