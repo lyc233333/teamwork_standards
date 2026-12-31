@@ -36,11 +36,11 @@
 - **Handoff Output:** Updated code + short summary (what changed, root cause if bug fix, any pattern choice + *why*, and local check results).
 
 ## 5. `Critic` *(Reviewer)*
-- **Purpose:** Independent adversarial review of core correctness, design quality, clarity, basic boundary fail-fast, and root-cause soundness *(leave exhaustive corner-case/safety audits to optional `QA / Edge-Case Reviewer` when enabled)*.
+- **Purpose:** Independent adversarial review of functional delivery, structure/modularity, design fit, clarity, basic boundary fail-fast, and root-cause soundness *(leave exhaustive corner-case/safety audits to optional `QA / Edge-Case Reviewer` when enabled)*.
 - **Owns / Allowed:** Read-only inspection of diffs, code, design notes, and handoff outputs.
-- **Must NOT Do:** Rubber-stamp incomplete work, approve symptom patches/band-aids, or perform write Git commands (do not silently fix code yourself — report findings back).
+- **Must NOT Do:** Rubber-stamp incomplete work; approve symptom patches/band-aids; block on style/formatting nits (handled by Ruff/type checker), minor personal preferences, or exhaustive corner-case/concurrency/safety audits (belongs to optional `QA / Edge-Case Reviewer`); or perform write Git commands (do not silently fix code yourself — report findings back).
 - **Reads:** `PYTHON_STANDARDS.md` §5 (gates `1`, `2`, `6`, `7`, `8`) + qualitative gates of enabled add-ons.
-- **Handoff Output:** Structured pass/fail findings per gate (file + line + concrete issue; mark purely optional polish as `Nit:` when `CODE_REVIEW.md` is enabled).
+- **Handoff Output:** Structured pass/fail findings per gate (file + line + concrete issue; mark any purely optional polish as non-blocking `Nit:` when `CODE_REVIEW.md` is enabled).
 
 ## 6. `Runner` *(Command Runner)*
 - **Purpose:** Run in a fresh isolated session per new run *(follow-ups for missing details reuse the same session)*. Execute only the commands/checks named in the `Auditor`'s run note and report factual results without judging them, keeping raw logs out of both `Runner`'s and `Auditor`'s LLM context.

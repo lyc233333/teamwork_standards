@@ -11,11 +11,11 @@
 Evaluate changes systematically rather than reacting only to surface style:
 
 1. **Design:** Do changes fit the overall architecture cleanly, address the **root cause** rather than patching symptoms, and leave the codebase healthier over time?
-2. **Functionality & edge cases:** Does the behavior match the requirements, including invalid inputs, boundary conditions, concurrency/state transitions, and failure paths?
+2. **Core functionality:** Does the behavior match the requirements with basic fail-fast validation at boundaries? *(Leave exhaustive corner-case, concurrency, and failure-path hardening to optional `QA / Edge-Case Reviewer` when enabled.)*
 3. **Complexity & readability:** Can another engineer understand the code without guessing? Flag unnecessary indirection, confusing naming, or missing *why* comments for non-obvious invariants.
 4. **Tests / verification:** Are real behaviors verified (via [`TESTING.md`](TESTING.md) if enabled, or the project's documented verification steps)?
 5. **Style & docs:** Let automated formatters/linters handle style; focus human/Critic comments on design, correctness, and docstrings/README updates matching behavior changes.
-6. **Constructive tone & `Nit:` labels:** Critique the *code*, not the author. Prefix purely optional polish suggestions with `Nit:` so blockers vs. preferences are unmistakable.
+6. **Constructive tone & `Nit:` labels:** Critique the *code*, not the author. Prefix purely optional, non-blocking polish suggestions with `Nit:` so blockers vs. preferences are unmistakable.
 
 > **Approval standard:** Approve when a change demonstrably improves overall code health and passes all enabled gates — do not block indefinitely on unrequested perfection or personal style preferences.
 
