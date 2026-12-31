@@ -1,17 +1,18 @@
 # Team Roles & Handoff Contracts
 
 > Harness-agnostic role definitions for Antigravity `/teamwork` or any other multi-agent workflow.
-> **Standard flow:** `Orchestrator` coordinates: `Explorer` → `Architect` → `Implementer / Coder / Worker` → `Critic` + `Auditor` / `Runner` → `Git Steward` *(feedback loops below)*
+> **Standard flow:** `Orchestrator` dispatches: `Explorer` → `Architect` → `Implementer / Coder / Worker` → `Critic` + `Auditor` / `Runner` → `Git Steward` *(feedback loops below)*
+> **Optional hardening pass** *(only when enabled)*: `QA / Edge-Case Reviewer` *(read-only)* → `Orchestrator` *(approves items)* → `Worker` → `Critic` + `Auditor` / `Runner` → `Git Steward`
 > *(Any role may run read-only `git status`, `git diff`, or `git log`; only **Git Steward** performs write Git operations.)*
 
 ---
 
-## 1. `Orchestrator` *(Coordinator)*
-- **Purpose:** Break the task into milestones, route handoffs, track progress/blockers, and enforce completion criteria.
-- **Owns / Allowed:** Milestone sequencing, dispatching roles, assigning non-overlapping file ownership for parallel Workers, handling retries/escalations, and checking overall done criteria.
-- **Must NOT Do:** Do deep API/module design yourself (delegate to `Architect`), write application code, approve skipped gates, or run write Git commands.
-- **Reads:** `README.md`, `ROLES.md` *(and short handoff summaries from other roles — no need to load technical add-ons or `templates/`)*.
-- **Handoff Output:** Clear per-role assignments, milestone status, file-ownership map, and final summary referencing `Auditor` / `Critic` / `Git Steward` outputs.
+## 1. `Orchestrator` *(Coordinator / Dispatcher)*
+- **Purpose:** Long-running lightweight role that executes and dispatches `Architect`'s build plan, tracks progress/blockers, and enforces completion criteria.
+- **Owns / Allowed:** Dispatching the next unblocked task from `Architect`'s build plan, assigning non-overlapping file ownership for parallel Workers (within `Architect`'s module/area boundaries), tracking status, approving which optional `QA / Edge-Case Reviewer` findings to tackle (when enabled), handling retries/escalations, and checking overall done criteria.
+- **Must NOT Do:** Do API/module design or invent/rewrite task-order plans yourself (route back to `Architect`), write application code, approve skipped gates, or run write Git commands.
+- **Reads:** `README.md`, `ROLES.md` *(plus `Architect`'s build plan and short handoff summaries from other roles — no need to load technical add-ons or `templates/`)*.
+- **Handoff Output:** Clear per-role assignments, task/milestone status, active file-ownership map, and final summary referencing `Auditor` / `Critic` / `Git Steward` outputs.
 
 ## 2. `Explorer` *(Researcher)*
 - **Purpose:** Discover existing repo context and external solutions before design/coding begins.
@@ -20,22 +21,22 @@
 - **Reads:** `PYTHON_STANDARDS.md` §1 (Reuse Gate).
 - **Handoff Output:** Short repo map + 3–6 line Reuse Gate candidate comparison table (with license, status, and **Adopt / Reject** rationale).
 
-## 3. `Architect` *(Designer)*
-- **Purpose:** Turn requirements and Explorer findings into a clean, concrete technical design.
-- **Owns / Allowed:** Read repo, design module layout, public APIs/boundaries, data flow, and acceptance criteria; propose Pythonic patterns when structure is tangled.
-- **Must NOT Do:** Manage worker scheduling/dispatch (leave to `Orchestrator`), write implementation code before design handoff, force patterns onto simple code, or run write Git commands.
+## 3. `Architect` *(Designer & Planner)*
+- **Purpose:** Turn requirements and `Explorer` findings into a concise high-level technical design and coarse build plan — without cluttering context with low-level coding details or live dispatch.
+- **Owns / Allowed:** Read repo, design main modules/boundaries/data flow/key public interfaces, name foundational external choices (e.g., upstream GitHub repo to build on or core frameworks/libraries from `Explorer`), propose Pythonic patterns when structure is tangled, note design-shaping constraints/risks, and produce a coarse task-by-task build plan (**task order / prerequisites**, parallelizable groups, high-level module/area scope, and key acceptance criteria per task).
+- **Must NOT Do:** Enumerate minor helper libraries, exact patch pins, line-by-line coding recipes, or routine corner/edge cases (leave local details to `Worker` and deep corner-case hardening to optional `QA / Edge-Case Reviewer`); manage live worker scheduling/dispatch/retries (leave to `Orchestrator`); write implementation code before design handoff; force patterns onto simple code; or run write Git commands.
 - **Reads:** `PYTHON_STANDARDS.md` §2 + enabled `addons/*.md` *(+ `templates/` when bootstrapping a new repo)*.
-- **Handoff Output:** Concise technical design spec (modules, interfaces, chosen Pythonic pattern + *why* if tangled, edge cases, and testable acceptance criteria).
+- **Handoff Output:** `teamwork_notes/<task-slug>/architect_<topic>.md` with a concise high-level design spec (main modules, key interfaces, foundational repos/libraries, chosen Pythonic pattern + *why* if tangled, design-shaping constraints/risks — **skip routine edge cases**) plus a coarse build plan (task order/prerequisites, parallel groups, module/area scope, and key acceptance criteria per task; 1–3 bullets for tiny tasks).
 
 ## 4. `Implementer / Coder / Worker` *(Executor)*
-- **Purpose:** Implement the approved design cleanly and resolve root causes rather than patching symptoms.
-- **Owns / Allowed:** Edit assigned files, run local dev/quality commands, and read-only Git checks (`status`/`diff`/`log`).
+- **Purpose:** Implement the approved task cleanly, stay focused on functional scope and basic boundary fail-fast, and resolve root causes rather than patching symptoms *(defer exhaustive corner-case hardening to optional `QA / Edge-Case Reviewer` when enabled)*.
+- **Owns / Allowed:** Edit assigned files, choose routine local helpers/details within scope, run local dev/quality commands, and read-only Git checks (`status`/`diff`/`log`).
 - **Must NOT Do:** Run write Git commands (`add`, `commit`, `checkout`, `reset`, `push`), edit outside assigned ownership when running in parallel, or weaken lint/type/test rules to hide failures.
 - **Reads:** `PYTHON_STANDARDS.md` §1–§4 + enabled `addons/*.md`.
 - **Handoff Output:** Updated code + short summary (what changed, root cause if bug fix, any pattern choice + *why*, and local check results).
 
 ## 5. `Critic` *(Reviewer)*
-- **Purpose:** Independent adversarial review of correctness, design quality, clarity, and root-cause soundness.
+- **Purpose:** Independent adversarial review of core correctness, design quality, clarity, basic boundary fail-fast, and root-cause soundness *(leave exhaustive corner-case/safety audits to optional `QA / Edge-Case Reviewer` when enabled)*.
 - **Owns / Allowed:** Read-only inspection of diffs, code, design notes, and handoff outputs.
 - **Must NOT Do:** Rubber-stamp incomplete work, approve symptom patches/band-aids, or perform write Git commands (do not silently fix code yourself — report findings back).
 - **Reads:** `PYTHON_STANDARDS.md` §5 (gates `1`, `2`, `6`, `7`, `8`) + qualitative gates of enabled add-ons.
@@ -62,6 +63,13 @@
 - **Reads:** `GIT_WORKFLOW.md` only.
 - **Handoff Output:** Clean `git status`, branch/worktree state, commit hash + message (and `git ls-files` check if publishing).
 
+## 9. `QA / Edge-Case Reviewer` *(Optional Specialist — Off by Default)*
+- **Purpose:** Run **only when enabled**, typically after core functionality works. Independently hunt for corner cases, safety risks, rare failure modes (e.g., unusual inputs, concurrency, partial failures, resource limits), and missing boundary/negative tests — keeping functional coding focused and making deep hardening opt-in.
+- **Owns / Allowed:** Read-only inspection of working code/diffs, `Architect`'s design/build plan, and acceptance criteria; propose prioritized scenarios and concrete guard or test recommendations.
+- **Must NOT Do:** Edit source code, write project tests directly, run commands/tests (execution stays with `Runner` after `Worker` implements), dump unprioritized theoretical edge cases, or run write Git commands.
+- **Reads:** Working code/diffs, `teamwork_notes/<task-slug>/architect_<topic>.md`, `PYTHON_STANDARDS.md` §2–§3 *(plus `addons/TESTING.md` / `addons/SECURITY.md` if enabled)*.
+- **Handoff Output:** `teamwork_notes/<task-slug>/qa_<topic>.md` with a concise prioritized table (**`Must fix`** / **`Worth doing`** / **`Defer (low value)`**), concrete failure scenario, and recommended guard or test case per item.
+
 ---
 
 ## Feedback & Escalation Loops
@@ -71,11 +79,12 @@
 | Situation | Route To | Next Step |
 | :--- | :--- | :--- |
 | Missing repo/library info during design | **`Architect` → `Explorer`** | Targeted lookup, then resume design |
-| Design flaw or unexpected constraint hit during coding | **`Worker` → `Architect`** | Revise design cleanly (do not hack around it) |
+| Design flaw, build-plan gap (e.g., hidden prerequisite or file overlap), or unexpected constraint during coding | **`Worker` / `Orchestrator` → `Architect`** | Revise design or build plan cleanly (do not hack around it or have `Orchestrator` improvise) |
 | `Critic` fails a review gate (bug, band-aid, clarity, design) | **`Critic` → `Worker`** *(or **`Architect`** if design flaw)* | Fix root cause, then re-run **`Critic` + `Auditor`** *(via a fresh `Runner` session)* |
 | `Runner` cannot produce the requested details from existing scripts/checks | **`Runner` → `Orchestrator` → `Worker`** | Worker adds or fixes checks/tests; `Auditor` writes a new run note and dispatches a fresh `Runner` session |
 | `Runner` result note is incomplete | **`Auditor` → same `Runner` session** | `Auditor` writes a follow-up run note; the same `Runner` session extracts the missing details via script/CLI from existing raw outputs in `results/<task-slug>/` (avoid reading raw files directly) |
 | `Auditor` fails a command gate | **`Auditor` → `Worker`** *(or **`Git Steward`** for `G1`–`G3`)* | Fix root cause, then re-run **`Auditor`** via a fresh **`Runner`** session *(+ `Critic` if code changed)* |
+| Optional hardening pass enabled & core works | **`QA / Edge-Case Reviewer` → `Orchestrator` → `Worker`** | `Orchestrator` *(or user)* approves which `Must fix` / `Worth doing` items to tackle; `Worker` implements guards/tests; re-run **`Critic` + `Auditor`** *(via a fresh `Runner` session)* |
 | Same issue fails **2–3 rework rounds** | **`Orchestrator` → User** | Stop looping; escalate with root-cause summary & options |
 
 - **Commit & cleanup gate:** After a code change, **`Git Steward`** commits and **`Runner`** cleans up raw/middle/temporary files in `results/<task-slug>/` (keeping result `.md` files) only once **both `Critic` and `Auditor` report PASS**. On a standalone test run (no code change), **`Auditor` PASS** alone is enough for **`Runner`** to clean up that run's raw files.
@@ -85,7 +94,7 @@
 ## Docs & Role Output Files
 
 - **Permanent project docs (committed in Git):** `README.md`, `docs/` (including `docs/adr/` when `CODE_REVIEW.md` is enabled), and `STANDARDS_OVERRIDES.md`. Promote anything worth keeping long-term or sharing publicly here.
-- **Role handoffs & notes (gitignored):** `teamwork_notes/<task-slug>/` (short descriptive folder name, not `task1/`) — process notes only (`explorer_<topic>.md`, `architect_<topic>.md`, `worker_<topic>.md`, `critic_<topic>.md`, `auditor_run_<topic>.md`, `runner_<topic>.md`).
+- **Role handoffs & notes (gitignored):** `teamwork_notes/<task-slug>/` (short descriptive folder name, not `task1/`) — process notes only (`explorer_<topic>.md`, `architect_<topic>.md`, `worker_<topic>.md`, `critic_<topic>.md`, `qa_<topic>.md`, `auditor_run_<topic>.md`, `runner_<topic>.md`).
 - **Results, raw & intermediate files (gitignored):** `results/<task-slug>/` — raw outputs, middle/intermediate files, logs/dumps, and role result `.md` files (`auditor_<topic>.md`, `<role>_result_<topic>.md`). **`Runner`** writes raw files here and extracts requested details via scripts/CLI rather than reading large raw files directly into chat; **`Auditor`** does not read raw files at all.
   - **Cleanup rule:** On a standalone test run, **`Auditor` PASS** is enough for **`Runner`** to delete that run's raw/middle/temporary files inside `results/<task-slug>/` (keeping result `.md` files). After a code change, **`Critic` still gates cleanup** — wait until **both `Critic` and `Auditor` pass and the result is accepted**.
 - **General hygiene:** Keep all notes under `teamwork_notes/<task-slug>/` (do not delete or overwrite distinct prior notes; use a descriptive `<role>_<topic>.md` name for each new note, adding a round/topic suffix if needed), never scatter stray `notes.md` / `plan.md` / `review.md` / log files in the repo root, and keep both `teamwork_notes/` and `results/` in `.gitignore`.
